@@ -1,0 +1,66 @@
+.root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  user-select: none;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+.label {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+.label:first-child {
+  text-align: right;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  background: #d0d0d0;
+  border-radius: 2px;
+}
+
+.trackFilled {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #111;
+  border-radius: 2px;
+}
+
+.handle {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #111;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  transition: width 0.15s ease, height 0.15s ease;
+}
+
+.handle:hover,
+.handle:focus-visible {
+  width: 22px;
+  height: 22px;
+  outline: none;
+}
+
+.handleActive {
+  width: 22px;
+  height: 22px;
+  cursor: grabbing;
+}
+
+.dragging,
+.dragging .handle {
+  cursor: grabbing;
+}

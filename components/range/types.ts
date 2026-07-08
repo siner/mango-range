@@ -3,6 +3,7 @@ export type RangeValue = [number, number]
 interface BaseRangeProps {
   value: RangeValue
   onChange: (value: RangeValue) => void
+  formatLabel?: (value: number) => string
 }
 
 export interface ContinuousRangeProps extends BaseRangeProps {
@@ -15,5 +16,6 @@ export interface FixedRangeProps extends BaseRangeProps {
   mode: 'fixed'
   values: number[]
 }
+
 
 export type RangeProps = ContinuousRangeProps | FixedRangeProps
