@@ -26,6 +26,7 @@ export default function Exercise1Page() {
         value={current}
         onChange={setValue}
         formatLabel={(v) => `${v}€`}
+        editableLabels
       />
     </main>
   )

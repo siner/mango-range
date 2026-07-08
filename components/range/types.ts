@@ -4,6 +4,7 @@ interface BaseRangeProps {
   value: RangeValue
   onChange: (value: RangeValue) => void
   formatLabel?: (value: number) => string
+  editableLabels?: boolean
 }
 
 export interface ContinuousRangeProps extends BaseRangeProps {
