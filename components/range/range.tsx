@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import type { RangeProps } from './types'
-import { valueToPercent, snapToClosest, preventCross } from './utils'
+import { valueToPercent, snapToClosest, preventCross, clamp } from './utils'
 import { useRangeDrag } from './use-range-drag'
 import styles from './range.module.css'
 import { EditableLabel } from './editable-label'
@@ -21,12 +21,30 @@ export function Range(props: RangeProps) {
     [fixedValues],
   )
 
-  const { trackRef, activeHandle, onPointerDown, onPointerMove, onPointerUp } = useRangeDrag({
+  const stepValue = useCallback(
+  (current: number, direction: 1 | -1) => {
+    if (fixedValues) {
+      const index = fixedValues.indexOf(current)
+      // If current isn't an exact array value, snap first, then step by index.
+      const baseIndex = index === -1
+        ? fixedValues.indexOf(snapToClosest(current, fixedValues))
+        : index
+      const nextIndex = clamp(baseIndex + direction, 0, fixedValues.length - 1)
+      return fixedValues[nextIndex]
+    }
+    return current + direction
+  },
+  [fixedValues],
+)
+    
+
+  const { trackRef, activeHandle, onPointerDown, onPointerMove, onPointerUp, onKeyDown } = useRangeDrag({
     min,
     max,
     value,
     onChange,
     transform,
+    stepValue,
   })
 
   const [minValue, maxValue] = value
@@ -63,7 +81,11 @@ export function Range(props: RangeProps) {
             onPointerDown={onPointerDown('min')}
             onPointerMove={onPointerMove('min')}
             onPointerUp={onPointerUp}
+            onKeyDown={onKeyDown('min')}
             aria-label="Minimum value"
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuenow={minValue}
             />
             <button
             type="button"
@@ -72,7 +94,11 @@ export function Range(props: RangeProps) {
             onPointerDown={onPointerDown('max')}
             onPointerMove={onPointerMove('max')}
             onPointerUp={onPointerUp}
+            onKeyDown={onKeyDown('max')}
             aria-label="Maximum value"
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuenow={maxValue}
             />
         </div>
 

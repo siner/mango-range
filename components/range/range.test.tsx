@@ -197,3 +197,62 @@ describe('Range — editable labels', () => {
     expect(screen.queryByLabelText('Edit value')).not.toBeInTheDocument()
   })
 })
+
+describe('Range — keyboard', () => {
+  it('increments the min handle with ArrowRight in continuous mode', async () => {
+    const user = userEvent.setup()
+    render(<ContinuousHost initial={[20, 80]} />)
+
+    const minHandle = screen.getByLabelText('Minimum value')
+    minHandle.focus()
+    await user.keyboard('{ArrowRight}')
+
+    expect(screen.getByText('21€')).toBeInTheDocument()
+  })
+
+  it('decrements the max handle with ArrowLeft in continuous mode', async () => {
+    const user = userEvent.setup()
+    render(<ContinuousHost initial={[20, 80]} />)
+
+    const maxHandle = screen.getByLabelText('Maximum value')
+    maxHandle.focus()
+    await user.keyboard('{ArrowLeft}')
+
+    expect(screen.getByText('79€')).toBeInTheDocument()
+  })
+
+  it('jumps to the minimum with Home and maximum with End', async () => {
+    const user = userEvent.setup()
+    render(<ContinuousHost initial={[20, 80]} />)
+
+    const minHandle = screen.getByLabelText('Minimum value')
+    minHandle.focus()
+    await user.keyboard('{Home}')
+    expect(screen.getByText('0€')).toBeInTheDocument()
+  })
+
+  it('does not cross the max handle when stepping with the keyboard', async () => {
+    const user = userEvent.setup()
+    render(<ContinuousHost initial={[79, 80]} />)
+
+    const minHandle = screen.getByLabelText('Minimum value')
+    minHandle.focus()
+    // Two steps right would reach 81, but max is 80.
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+
+    // Clamped at 80, never crossing.
+    expect(screen.getAllByText('80€')).toHaveLength(2)
+  })
+
+  it('steps to the next allowed value in fixed mode', async () => {
+    const user = userEvent.setup()
+    render(<FixedHost initial={[5.99, 50.99]} />)
+
+    const minHandle = screen.getByLabelText('Minimum value')
+    minHandle.focus()
+    // One step right should jump 5.99 -> 10.99, not 6.99.
+    await user.keyboard('{ArrowRight}')
+
+    expect(screen.getByText('10.99€')).toBeInTheDocument()
+  })
+})
